@@ -15,13 +15,21 @@ def entry_output_path():
 
 
 def validate_line(line):
-    """Check the line satisfies the bounty gate: 1-280 chars, not blank."""
+    """Check the line satisfies the bounty gate: 1-280 chars, not blank.
+
+    Also require a single sentence: no sentence-ending punctuation
+    ('.', '!' or '?') may appear before the final character, so the
+    entry reads as one sentence, as the bounty asks.
+    """
     if not isinstance(line, str):
         raise TypeError("entry line must be a string")
     if not line.strip():
         raise ValueError("entry line must not be blank")
     if len(line) > 280:
         raise ValueError("entry line must be at most 280 characters")
+    body = line.rstrip()
+    if any(mark in body[:-1] for mark in ".!?"):
+        raise ValueError("entry line must be a single sentence")
     return line
 
 
